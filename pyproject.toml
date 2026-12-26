@@ -1,0 +1,10 @@
+[project]
+name = "open-data-explorer"
+version = "0.1.0"
+description = "A modular Python application that interacts with a public REST API to retrieve, process, and manage data about books."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "pytest>=9.2.0",
+    "requests>=2.34.2",
+]
