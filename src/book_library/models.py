@@ -4,7 +4,14 @@ from typing import Any
 
 class Book:
     """Class for keeping track of Book item."""
-    def __init__(self, title: str, author: str, year: int|None, isbn: str|None, book_id:str):
+    def __init__(
+            self,
+            title: str, 
+            author: str,
+            year: int | None = None, 
+            isbn: str | None = None,
+            book_id:str = " "
+        ):
         self.title = title
         self.author = author
         self.year = year
@@ -33,12 +40,20 @@ class Book:
 
         #strip '/works/' prefix for key
         raw_key = api_data.get("key", "")
+
+        if not isinstance(raw_key, str) or not raw_key.startswith("/works/"):
+            raise ValueError("Invalid book ID in API response.")
+
         book_id = raw_key.removeprefix("/works/")
 
-        # Validate that title and book_id are not blank
+        if not book_id:
+            raise ValueError("Invalid book ID in API response.")
+        
+        # Validate title
         title = api_data.get("title")
-        if not title or not book_id:
-            raise ValueError("API response is missing a valid title or book ID.")
+
+        if not isinstance(title, str) or not title.strip():
+            raise ValueError("API response is missing a valid title.")
         
         return cls(
             title = title,
@@ -50,11 +65,16 @@ class Book:
     
     # ISBN validity: static method
     @staticmethod
-    def is_valid_isbn(isbn) -> bool:
+    def is_valid_isbn(isbn: str | None) -> bool:
         """Checks whether an ISBN is valid"""
-
+        if not isinstance(isbn, str):
+            return False
+        
         # Normalize
-        _isbn = isbn.strip().replace("-","").upper()
+        _isbn = isbn.strip().replace("-","").replace(" ","").upper()
+
+        if not _isbn:
+            return False
 
         # length and ASCII characters only
         if len(_isbn) not in (10,13) or not _isbn.isascii():
@@ -92,25 +112,49 @@ class Book:
 
     # Calculate publication decade: property
     @property
-    def publiction_decade(self):
+    def publication_decade(self) -> str | None:
+        if self.year is None:
+            return None
+        
         decade = (self.year // 10) * 10
         return f"{decade}s" 
 
-    # control ISBN access and assignment: property/setter
-
     # __str__(): dunder method; turn API response to human readable representation
+    def __str__(self) -> str:
+        return self.get_description()
 
     # __eq__(): dunder method: compare books by ID
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, Book):
+            return NotImplemented
+        
+        return self.book_id == other.book_id
 
     # Add type annotations to every method
 
 raw_json = {
     "title": "The Hobbit",
     "author_name": ["J. R. R. Tolkien"],
-    "first_publish_year": 1937,
+    "first_publish_year": None,
     "isbn": ["9780618968633"],
     "key": "/works/OL27448W"
 }
 
-book1 = Book.from_api_response(raw_json)
-print(book1.publiction_decade)
+book1 = Book(
+        title="The Hunger Games",
+        author="Suzanne Collins",
+        year = 2008,
+        isbn="9789953879857",
+        book_id="OL5735363W"
+    )
+#print(book1.get_description())
+
+book2 = Book(
+        title="Unknown Book",
+        author="Unknown Author",
+        year=None,
+        isbn=None,
+        book_id="OL123456W"
+    )
+
+print(book1 == "The Hunger Games")

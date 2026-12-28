@@ -17,5 +17,4 @@ params = {
 
 response = requests.get(url, params = params, headers=headers)
 response.raise_for_status()
-data = Book.from_api_response(response)
-print(data.title)
+print(response)
