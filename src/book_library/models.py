@@ -129,32 +129,3 @@ class Book:
             return NotImplemented
         
         return self.book_id == other.book_id
-
-    # Add type annotations to every method
-
-raw_json = {
-    "title": "The Hobbit",
-    "author_name": ["J. R. R. Tolkien"],
-    "first_publish_year": None,
-    "isbn": ["9780618968633"],
-    "key": "/works/OL27448W"
-}
-
-book1 = Book(
-        title="The Hunger Games",
-        author="Suzanne Collins",
-        year = 2008,
-        isbn="9789953879857",
-        book_id="OL5735363W"
-    )
-#print(book1.get_description())
-
-book2 = Book(
-        title="Unknown Book",
-        author="Unknown Author",
-        year=None,
-        isbn=None,
-        book_id="OL123456W"
-    )
-
-print(book1 == "The Hunger Games")
