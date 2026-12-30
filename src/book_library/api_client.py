@@ -69,10 +69,7 @@ class BaseAPIClient:
         return self._request("DELETE", endpoint)
 
 
-
-
 # OpenLibraryClient: Open Library-specific functionality: search, retrieve, API-specific formats
-# search books, retrieve books, parse API responses
 class OpenLibraryClient(BaseAPIClient):
     def __init__(self, email: str = email):
         headers = {
